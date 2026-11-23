@@ -1,6 +1,6 @@
 ---
 title: "Local-path-provisioner module: FAQ"
-description: "Answers to common questions about the local-path-provisioner module of Deckhouse Platform: Prometheus on local disks, changing the volume path and the update to Deckhouse Platform 1.79."
+description: "Answers to common questions about the local-path-provisioner module of Deckhouse Platform: Prometheus on local disks, changing the volume path, taking a node with volumes out of the cluster and the update to Deckhouse Platform 1.79."
 weight: 55
 ---
 
@@ -44,6 +44,27 @@ With `reclaimPolicy: Retain`, the default, no helper Pod is started on deletion,
 
 Before changing `path`, delete the PersistentVolumeClaims of the volumes created in the old path.
 If such a volume stays `Released` after the change, delete its directory on the node and then the PersistentVolume.
+
+## How do I take a node with volumes out of the cluster?
+
+A volume of the module is a directory on the node where it was created, and a Pod that uses it runs only on that node. The module does not move volumes to other nodes, so a volume is available only while its node is in the cluster. The data of the volume is lost when the server of the node is reinstalled, when its disks are wiped or reused, and when the virtual machine of the node is deleted with its disks.
+
+Draining and rebooting a node keep the data. After a drain, a Pod with a volume on the node stays `Pending` until the node is uncordoned.
+
+To take a node with volumes out of the cluster, do the following:
+
+1. List the PersistentVolumes of the module on the node and the PersistentVolumeClaims bound to them:
+
+   ```shell
+   d8 k get pv -o json | jq -r --arg node <node-name> '.items[] | select(.metadata.annotations["local.path.provisioner/selected-node"] == $node) | [.metadata.name, .spec.storageClassName, (.spec.claimRef.namespace // "") + "/" + (.spec.claimRef.name // ""), .status.phase] | @tsv'
+   ```
+
+1. Copy the data of the volumes you need off the node: with the tools of the application, such as database replication, or by restoring it from a backup on another node.
+   To copy a volume as files, stop the application that writes to it first. The data of the volume is in the `<PV_NAME>_<NAMESPACE>_<PVC_NAME>` directory in `path` of the LocalPathProvisioner on the node.
+1. Delete the PersistentVolumeClaims of the volumes on the node while the node is still in the cluster.
+   With `reclaimPolicy: Delete`, the module removes the directory and the PersistentVolume.
+   With `reclaimPolicy: Retain`, the default, the PersistentVolume and the directory stay: delete the PersistentVolume, and delete the directory if the server stays in use.
+1. Take the node out of the cluster as described in [How do I take a node with volume data out of the cluster?](/modules/node-manager/faq.html#how-do-i-take-a-node-with-volume-data-out-of-the-cluster) in the `node-manager` documentation.
 
 ## What happens to the module on the update to Deckhouse Platform 1.79?
 
