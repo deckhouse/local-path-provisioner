@@ -1,6 +1,6 @@
 ---
 title: "Local-path-provisioner module: FAQ"
-description: "Answers to common questions about the local-path-provisioner module of Deckhouse Platform: Prometheus on local disks, changing the volume path, taking a node with volumes out of the cluster and the update to Deckhouse Platform 1.79."
+description: "Answers to common questions about the local-path-provisioner module of Deckhouse Platform: Prometheus on local disks, changing the volume path, taking a node with volumes out of the cluster, the Pod `fsGroup` on a volume and the update to Deckhouse Platform 1.79."
 weight: 55
 ---
 
@@ -65,6 +65,34 @@ To take a node with volumes out of the cluster, do the following:
    With `reclaimPolicy: Delete`, the module removes the directory and the PersistentVolume.
    With `reclaimPolicy: Retain`, the default, the PersistentVolume and the directory stay: delete the PersistentVolume, and delete the directory if the server stays in use.
 1. Take the node out of the cluster as described in [How do I take a node with volume data out of the cluster?](/modules/node-manager/faq.html#how-do-i-take-a-node-with-volume-data-out-of-the-cluster) in the `node-manager` documentation.
+
+## How do I apply the Pod `fsGroup` to a volume?
+
+By default, the module creates PersistentVolumes of the `hostPath` type. kubelet does not apply the `fsGroup` of the Pod `securityContext` to volumes of this type: the volume directory stays owned by `root:root` with the `0777` mode. An application that needs its data directory to belong to the `fsGroup` group may fail to start on such a volume.
+
+To make kubelet apply `fsGroup`, create a volume of the `local` type: add the `volumeType: local` annotation to the PersistentVolumeClaim. When it mounts such a volume, kubelet assigns the `fsGroup` group to its directory and files and sets the setgid bit on directories, so new files get the same group.
+
+An example of `volumeClaimTemplates` for a StatefulSet:
+
+```yaml
+volumeClaimTemplates:
+- metadata:
+    name: data
+    annotations:
+      volumeType: local
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    storageClassName: localpath-system
+    resources:
+      requests:
+        storage: 10Gi
+```
+
+Keep the following in mind:
+
+- The annotation takes effect only when the volume is created; the type of an existing PersistentVolume does not change. To move a volume to the `local` type, copy its data to a new PersistentVolumeClaim with the annotation.
+- By default, kubelet changes the group of all volume files on every mount. For a volume with many files, set `fsGroupChangePolicy: OnRootMismatch` in the Pod `securityContext`: the group is then changed only if it does not match on the root directory of the volume.
 
 ## What happens to the module on the update to Deckhouse Platform 1.79?
 

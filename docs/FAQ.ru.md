@@ -1,6 +1,6 @@
 ---
 title: "Модуль local-path-provisioner: FAQ"
-description: "Ответы на частые вопросы о модуле local-path-provisioner в Deckhouse Platform: Prometheus на локальных дисках, смена пути томов, вывод из кластера узла с томами и обновление на Deckhouse Platform 1.79."
+description: "Ответы на частые вопросы о модуле local-path-provisioner в Deckhouse Platform: Prometheus на локальных дисках, смена пути томов, вывод из кластера узла с томами, `fsGroup` пода на томе и обновление на Deckhouse Platform 1.79."
 weight: 55
 ---
 
@@ -65,6 +65,34 @@ SecurityPolicyException `helper-<NAME>` разрешает только теку
    При `reclaimPolicy: Delete` модуль удаляет директорию и PersistentVolume.
    При `reclaimPolicy: Retain`, значении по умолчанию, PersistentVolume и директория остаются: удалите PersistentVolume, а если сервер будет использоваться дальше — и директорию.
 1. Выведите узел из кластера, как описано в разделе [«Как вывести из кластера узел с данными томов?»](/modules/node-manager/faq.html#как-вывести-из-кластера-узел-с-данными-томов) документации модуля `node-manager`.
+
+## Как применить `fsGroup` пода к тому?
+
+По умолчанию модуль создаёт PersistentVolume типа `hostPath`. К томам этого типа kubelet не применяет `fsGroup` из `securityContext` пода: директория тома остаётся во владении `root:root` с правами `0777`. Приложение, которому нужна директория данных с группой `fsGroup`, на таком томе может не запуститься.
+
+Чтобы kubelet применял `fsGroup`, создайте том типа `local`: добавьте PersistentVolumeClaim аннотацию `volumeType: local`. При монтировании такого тома kubelet назначает его директории и файлам группу `fsGroup` и ставит директориям бит setgid, поэтому новые файлы получают ту же группу.
+
+Пример `volumeClaimTemplates` для StatefulSet:
+
+```yaml
+volumeClaimTemplates:
+- metadata:
+    name: data
+    annotations:
+      volumeType: local
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    storageClassName: localpath-system
+    resources:
+      requests:
+        storage: 10Gi
+```
+
+Учитывайте следующее:
+
+- Аннотация действует только при создании тома, тип существующего PersistentVolume не меняется. Чтобы перевести том на тип `local`, перенесите его данные в новый PersistentVolumeClaim с аннотацией.
+- По умолчанию kubelet меняет группу всех файлов тома при каждом монтировании. Для тома с большим числом файлов укажите в `securityContext` пода `fsGroupChangePolicy: OnRootMismatch`: тогда группа меняется, только если она не совпадает у корневой директории тома.
 
 ## Что происходит с модулем при обновлении на Deckhouse Platform 1.79?
 

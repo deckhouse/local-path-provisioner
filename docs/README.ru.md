@@ -24,7 +24,7 @@ weight: 10
 1. Для каждого объекта LocalPathProvisioner модуль создаёт StorageClass с тем же именем.
    Если задан `nodeGroups`, StorageClass допускает только узлы этих групп.
 1. PersistentVolumeClaim с этим StorageClass получает том после того, как использующий его под назначен на узел.
-1. Провижинер создаёт директорию на этом узле и PersistentVolume типа `hostPath` для неё.
+1. Провижинер создаёт директорию на этом узле и PersistentVolume типа `hostPath` для неё, а для PersistentVolumeClaim с аннотацией `volumeType: local` — типа `local`.
    Директория создаётся в `path` объекта LocalPathProvisioner и называется `<PV_NAME>_<NAMESPACE>_<PVC_NAME>`:
 
    ```text
@@ -39,3 +39,4 @@ weight: 10
 
 Размер тома не ограничивается: том может занять всё свободное место на своём диске, какой бы размер ни запросил PersistentVolumeClaim.
 Данные тома хранятся только на одном узле и теряются вместе с ним.
+kubelet не применяет `fsGroup` пода к томам, которые модуль создаёт по умолчанию. Как это изменить — в разделе [«Как применить `fsGroup` пода к тому?»](./faq.html#как-применить-fsgroup-пода-к-тому).

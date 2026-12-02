@@ -24,7 +24,7 @@ The module creates and removes volumes as follows:
 1. For each LocalPathProvisioner, the module creates a StorageClass with the same name.
    If `nodeGroups` is set, the StorageClass allows only the nodes of these node groups.
 1. A PersistentVolumeClaim of this StorageClass gets a volume after the Pod that uses it is scheduled to a node.
-1. The provisioner creates a directory on that node and a `hostPath` PersistentVolume for it.
+1. The provisioner creates a directory on that node and a `hostPath` PersistentVolume for it, or a `local` one for a PersistentVolumeClaim with the `volumeType: local` annotation.
    The directory is created in `path` of the LocalPathProvisioner and is named `<PV_NAME>_<NAMESPACE>_<PVC_NAME>`:
 
    ```text
@@ -39,3 +39,4 @@ The module creates and removes volumes as follows:
 
 The size of a volume is not limited: a volume can use all free space of the disk it is on, whatever size the PersistentVolumeClaim requests.
 The data of a volume is kept on one node only and is lost together with the node.
+kubelet does not apply the Pod `fsGroup` to the volumes the module creates by default. See [How do I apply the Pod `fsGroup` to a volume?](./faq.html#how-do-i-apply-the-pod-fsgroup-to-a-volume) for how to change this.
