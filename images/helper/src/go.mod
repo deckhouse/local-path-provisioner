@@ -1,3 +1,3 @@
 module github.com/deckhouse/local-path-provisioner/images/helper/src
 
-go 1.27.4
+go 1.27.5

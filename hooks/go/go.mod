@@ -1,6 +1,6 @@
 module github.com/deckhouse/local-path-provisioner/hooks/go
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/deckhouse/deckhouse/pkg/log v0.3.0

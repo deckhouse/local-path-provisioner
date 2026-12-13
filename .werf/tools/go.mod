@@ -1,6 +1,6 @@
 module docs-generator
 
-go 1.27.4
+go 1.27.5
 
 tool github.com/deckhouse/sds-common-lib/cmd/release-notes-docs
 
