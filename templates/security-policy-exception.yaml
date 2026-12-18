@@ -1,3 +1,7 @@
+{{- $speDeckhouseVersion := ($.Values.global | default dict).deckhouseVersion | default $.Values.deckhouseVersion | default "" | toString }}
+{{- $speSupportsRussianJustification := or
+      (eq $speDeckhouseVersion "dev")
+      (and (regexMatch "^v?[0-9]+[.][0-9]+([.][0-9]+)?$" $speDeckhouseVersion) (semverCompare ">=1.79.0" $speDeckhouseVersion)) }}
 {{- define "local_path_provisioner_helper_spe_name" }}
   {{- $name := printf "helper-%s" . }}
   {{- if gt (len $name) 63 }}
@@ -21,9 +25,13 @@ spec:
       allowedValue: true
       metadata:
         description: |
-          The provisioner has run in the host network of the master nodes since the module was added,
-          and this exception keeps it there. The container only connects to the Kubernetes API
-          and does not listen on any port.
+          The provisioner uses the host network of the master nodes. The container only connects to
+          the Kubernetes API and does not listen on any port.
+        {{- if $speSupportsRussianJustification }}
+        descriptionRu: |-
+          Компонент использует сеть master-узлов. Контейнер подключается к API
+          Kubernetes и работает без входящих портов.
+        {{- end }}
   {{- range $localPathProvisioner := $context.Values.localPathProvisioner.internal.localPathProvisioners }}
 ---
 apiVersion: deckhouse.io/v1alpha1
@@ -38,14 +46,24 @@ spec:
       allowedValue: false
       metadata:
         description: |
-          Helper pods of LocalPathProvisioner {{ $localPathProvisioner.name }} run as root: they create and
-          remove volume directories under {{ $localPathProvisioner.spec.path | quote }}, which is created on the node by root.
+          Helper pods of LocalPathProvisioner `{{ $localPathProvisioner.name }}` run as `root`: they create and
+          remove volume directories under {{ $localPathProvisioner.spec.path | quote }}, which is created on the node by `root`.
+        {{- if $speSupportsRussianJustification }}
+        descriptionRu: |-
+          Вспомогательные поды LocalPathProvisioner `{{ $localPathProvisioner.name }}` запускаются от имени
+          `root`. Они создают и удаляют директории томов в {{ $localPathProvisioner.spec.path | quote }}, который
+          на узле создаёт пользователь `root`.
+        {{- end }}
     runAsUser:
       allowedValues:
         - 0
       metadata:
         description: |
           UID 0 owns the root directory of the provisioner on the node.
+        {{- if $speSupportsRussianJustification }}
+        descriptionRu: |-
+          Корневая директория хранилища на узле принадлежит пользователю с UID 0.
+        {{- end }}
     capabilities:
       allowedValues:
         add:
@@ -56,8 +74,14 @@ spec:
       metadata:
         description: |
           On volume deletion the helper removes the whole volume directory, whose contents
-          belong to the users of the workload and may be closed to others (DAC_OVERRIDE)
-          or sit in sticky directories (FOWNER). All other capabilities are dropped.
+          belong to the users of the workload and may be closed to others (`DAC_OVERRIDE`)
+          or sit in sticky directories (`FOWNER`). All other capabilities are dropped.
+        {{- if $speSupportsRussianJustification }}
+        descriptionRu: |-
+          При удалении тома вспомогательный под удаляет его директорию целиком. Файлы могут принадлежать
+          пользователям нагрузки и быть недоступны другим пользователям (`DAC_OVERRIDE`) либо находиться в
+          директориях со sticky bit (`FOWNER`). Остальные возможности отключены.
+        {{- end }}
   volumes:
     types:
       allowedValues:
@@ -66,13 +90,24 @@ spec:
         description: |
           The provisioner mounts the parent directory of the volume into the helper pod to
           create or remove the volume directory on the node.
+        {{- if $speSupportsRussianJustification }}
+        descriptionRu: |-
+          Компонент монтирует родительскую директорию тома во вспомогательный под, чтобы создавать и удалять
+          директории томов на узле.
+        {{- end }}
     hostPath:
       allowedValues:
         - path: {{ printf "%s/" (clean $localPathProvisioner.spec.path | trimSuffix "/") | quote }}
           readOnly: false
           metadata:
             description: |
-              Root path of LocalPathProvisioner {{ $localPathProvisioner.name }} exactly as the provisioner mounts it
+              Root path of LocalPathProvisioner `{{ $localPathProvisioner.name }}` exactly as the provisioner mounts it
               into helper pods: the parent directory of the volume, with a trailing slash.
+            {{- if $speSupportsRussianJustification }}
+            descriptionRu: |-
+              Корневой путь LocalPathProvisioner `{{ $localPathProvisioner.name }}` в том виде, в котором он
+              монтируется во вспомогательные поды. Путь указывает на родительскую директорию тома и оканчивается
+              косой чертой.
+            {{- end }}
   {{- end }}
 {{- end }}
