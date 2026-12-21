@@ -30,7 +30,11 @@ rules:
   resourceNames:
   - local-path-provisioner
   resources:
+  {{- if (.Values.global).moduleV2Enabled }}
+  - modules
+  {{- else }}
   - moduleconfigs
+  {{- end }}
   verbs:
   - get
   - list
