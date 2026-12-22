@@ -11,6 +11,8 @@ git:
     stageDependencies:
       install:
         - '**/*'
+      beforeSetup: []
+      setup: []
 
 secrets:
 - id: SOURCE_REPO
@@ -31,7 +33,7 @@ from: {{ index $.Images "builder/golang" }}
 final: false
 
 import:
-  - image: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
+  - from: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
     add: /src
     to: /src
     before: install
@@ -42,6 +44,9 @@ mount:
 secrets:
 - id: GOPROXY
   value: {{ .GOPROXY }}
+{{- if eq $.SVACE_ENABLED "true" }}
+{{ include "ssdlc.svace.secrets" . }}
+{{- end }}
 
 shell:
   install:
@@ -60,7 +65,7 @@ from: {{ index $.Images "base/distroless" }}
 git:
 {{- include "image mount points" . }}
 import:
-  - image: {{ .ModuleNamePrefix }}{{ .ImageName }}-golang-artifact
+  - from: {{ .ModuleNamePrefix }}{{ .ImageName }}-golang-artifact
     add: /local-path-provisioner
     to: /usr/bin/local-path-provisioner
     after: install

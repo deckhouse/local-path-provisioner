@@ -6,14 +6,9 @@ git:
   - add: {{ .ModuleDir }}/hooks/go
     to: /src/hooks/go
     stageDependencies:
-      install:
-        - '**/go.mod'
-        - '**/go.sum'
-        - '**/*.go'
-
-shell:
-  install:
-    - echo "src artifact"
+      install: []
+      beforeSetup: []
+      setup: []
 
 ---
 image: {{ .ModuleNamePrefix }}{{ .ImageName }}-artifact
@@ -21,7 +16,7 @@ from: {{ index $.Images "builder/golang" }}
 final: false
 
 import:
-  - image: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
+  - from: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
     add: /src
     to: /usr/src/app
     before: install
@@ -32,6 +27,9 @@ mount:
 secrets:
 - id: GOPROXY
   value: {{ .GOPROXY }}
+{{- if eq $.SVACE_ENABLED "true" }}
+{{ include "ssdlc.svace.secrets" . }}
+{{- end }}
 
 shell:
   install:

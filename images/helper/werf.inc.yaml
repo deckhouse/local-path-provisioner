@@ -10,12 +10,9 @@ git:
       - '**/*.go'
       - '**/*.mod'
     stageDependencies:
-      install:
-        - '**/*'
-
-shell:
-  install:
-    - echo "src artifact"
+      install: []
+      beforeSetup: []
+      setup: []
 
 ---
 image: {{ .ModuleNamePrefix }}{{ .ImageName }}-artifact-dir-manager
@@ -23,7 +20,7 @@ from: {{ index $.Images "builder/golang" }}
 final: false
 
 import:
-  - image: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
+  - from: {{ .ModuleNamePrefix }}{{ .ImageName }}-src-artifact
     add: /src
     to: /src
     before: install
@@ -34,6 +31,9 @@ mount:
 secrets:
 - id: GOPROXY
   value: {{ .GOPROXY }}
+{{- if eq $.SVACE_ENABLED "true" }}
+{{ include "ssdlc.svace.secrets" . }}
+{{- end }}
 
 shell:
   install:
@@ -50,7 +50,7 @@ from: {{ index $.Images "base/distroless" }}
 git:
 {{- include "image mount points" . }}
 import:
-  - image: {{ .ModuleNamePrefix }}{{ .ImageName }}-artifact-dir-manager
+  - from: {{ .ModuleNamePrefix }}{{ .ImageName }}-artifact-dir-manager
     add: /manager
     to: /manager
     after: install
