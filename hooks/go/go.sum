@@ -15,8 +15,8 @@ github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/deckhouse/deckhouse/pkg/log v0.3.0 h1:YJ3oqG4GOjY/p5moHg7dq/gGEgMcl0WhDPak1Rhbrcs=
 github.com/deckhouse/deckhouse/pkg/log v0.3.0/go.mod h1:pbAxTSDcPmwyl3wwKDcEB3qdxHnRxqTV+J0K+sha8bw=
-github.com/deckhouse/module-sdk v0.14.3 h1:WBHTlHDDTTSq7X+h+kQZ5A08FgmzrsoHpZC5LYsE05c=
-github.com/deckhouse/module-sdk v0.14.3/go.mod h1:iQqSmok8tlu5Cz2EnNLhukwCPQToYODK3TgdZci8p+Q=
+github.com/deckhouse/module-sdk v0.14.4 h1:NqnOo9+SJAVWyYr40W1ecTdtQBvpxL6vWK+z2bCgaJ0=
+github.com/deckhouse/module-sdk v0.14.4/go.mod h1:iQqSmok8tlu5Cz2EnNLhukwCPQToYODK3TgdZci8p+Q=
 github.com/docker/cli v29.7.2+incompatible h1:dlkwallR8XqfeVnA2ELEhdwvb4lsSwuB4IgsG8Q9cLY=
 github.com/docker/cli v29.7.2+incompatible/go.mod h1:JLrzqnKDaYBop7H2jaqPtU4hHvMKP+vjCwu2uszcLI8=
 github.com/docker/docker-credential-helpers v0.9.3 h1:gAm/VtF9wgqJMoxzT3Gj5p4AqIjCBS4wrsOh9yRqcz8=

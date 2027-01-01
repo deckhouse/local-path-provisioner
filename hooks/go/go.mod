@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/deckhouse/deckhouse/pkg/log v0.3.0
-	github.com/deckhouse/module-sdk v0.14.3
+	github.com/deckhouse/module-sdk v0.14.4
 	k8s.io/apimachinery v0.37.4
 )
 
